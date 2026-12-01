@@ -1,0 +1,13 @@
+# Architecture rules
+- One service, one job. No shared tables: one schema and one DB user per service. A user only has grants on its own schema; no cross-schema joins or foreign keys.
+- Services talk through Kafka (async). HTTP only at the edges (read APIs, order entry). FIX only between `fix-gateway` and `exchange-sim`.
+- Delivery is at-least-once: every event has a unique event ID and consumers are idempotent.
+- A correlation ID is created at the edge and propagated through every event, log line, HTTP call and FIX message (custom tag or ClOrdID mapping).
+- `commons` holds only the envelope, correlation ID and config. Never put business logic there.
+- Every service exposes health and readiness endpoints (Actuator).
+- Unprocessable events go to a dead-letter topic and must be replayable.
+- Every list endpoint is paginated and sorted deterministically.
+- Schema changes only through Flyway migrations (never edit an applied one). Seed data is fictional.
+- Time is injected (`java.time.Clock`), never read from `Instant.now()` inside business logic, so tests can control expiry, market hours and replays. All timestamps are UTC.
+- Entities never leave a service: controllers return DTO records. Black-box tests never import service code or touch a service database.
+- Safety: paper trading only. No real broker, exchange or market-data credentials in the repo, ever.
