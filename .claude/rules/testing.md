@@ -31,6 +31,7 @@ paths:
 - Every point of failure is an Allure step: clients, publishers, FIX sessions, scripts and every public validator check carry `@Step`;
   hide big or sensitive parameters with `@Param(mode = Parameter.Mode.HIDDEN)`.
 - Inside a service, organize by feature: `Abstract<Feature>Test`, `<Feature>PositiveTest`, `<Feature>NegativeTest`.
-- Each test has exactly one tag: `smoke` (service up, main path; all health tests) or `regression`. A failing smoke run skips regression.
+- Each black-box, scenario, performance and chaos test has exactly one tag: `smoke` (service up, main path; all health tests) or `regression`. A failing smoke run skips regression.
+- Unit tests (everything in `commons`, and unit tests inside services) are untagged. They are never filtered by tag and run on every `./mvnw test` (and `package`, `install`, `verify`). `compile` does not run tests.
 - Cover failure modes: duplicates, out-of-order, late data, partial fills, rejects, disconnects, sequence gaps, service down, dead-letter and replay.
 - Every production incident or bug found becomes a permanent regression test, named after the bug.
