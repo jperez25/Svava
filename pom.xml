@@ -10,7 +10,10 @@
   <packaging>pom</packaging>
   <name>Svava parent</name>
 
-  <!-- No modules yet. Each phase in docs/design/plan.md adds its modules (see docs/architecture/services.md). -->
+  <!-- Each phase in docs/design/plan.md adds its modules (see docs/architecture/services.md). -->
+  <modules>
+    <module>commons</module>
+  </modules>
 
   <properties>
     <java.version>25</java.version>

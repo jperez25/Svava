@@ -6,10 +6,51 @@ Package root `com.svava.<service>`. One service, one job.
 ## Flow
 ```
 simulator -> market-data --(Kafka: quotes, trades)--> pricing, risk, oms
-client --REST--> oms --> risk (pre-trade check) --> fix-gateway --FIX--> exchange-sim
-exchange-sim --FIX execution reports--> fix-gateway --(Kafka: order events, fills)--> oms
+PRIMARY (FIX):   client --FIX 4.4--> fix-gateway (acceptor) --(Kafka: orders.in)--> oms --> risk (pre-trade check)
+                 oms --(Kafka: orders.out)--> fix-gateway (initiator) --FIX--> exchange-sim
+                 exchange-sim --FIX execution reports--> fix-gateway --(Kafka: executions)--> oms
+                 oms --(Kafka: order events)--> fix-gateway --FIX execution reports--> client
+SECONDARY (HTTP): client --REST /api/orders--> oms (publishes the same orders.in intake, then the same path as above)
 oms --(Kafka: fills, positions)--> risk
 ```
+Both entries converge in `oms`: one state machine, one risk check. Rejections reach a FIX client as a `Reject`/`ExecutionReport`
+(`ExecType=Rejected` with the machine-readable reason code) and an HTTP client as a 4xx or an order event.
+
+## Topology map
+```
+                               YOU (client / tester)
+        ┌───────────────────────┬─────────────────────────┬───────────────────┐
+        │ FIX 4.4               │ HTTP (REST)             │ WebSocket         │
+        │ send orders           │ prices, orders,         │ live quotes       │
+        │ (main way)            │ positions, risk         │                   │
+        ▼                       ▼                         ▼                   │
+ ┌─────────────┐        ┌──────────────┐          ┌──────────────┐           │
+ │ fix-gateway │        │ pricing      │          │ market-data  │◄── simulator
+ │ (client     │        │ oms  (REST   │          │              │   (scenarios:
+ │  session)   │        │ risk  entry) │          └──────┬───────┘    calm, spike,
+ └──────┬──────┘        └──────────────┘                 │            expiry, split)
+        │                                         Kafka: md.quotes, md.trades
+        │ Kafka: orders.in                                │
+        ▼                                                 ▼
+ ┌─────────────┐  asks "is this order OK?"        pricing, risk, oms
+ │     oms     │──────────────────────────►┌──────┐  (use prices and quotes)
+ │ order state │◄──────────────────────────│ risk │
+ │ fills, P&L  │   approve / reject        └──────┘
+ └──────┬──────┘   (limits, fat finger, Greeks exposure)
+        │ Kafka: orders.out                 ▲
+        ▼                                   │ Kafka: fills, positions
+ ┌─────────────┐   FIX    ┌──────────────┐  │
+ │ fix-gateway │─────────►│ exchange-sim │  │
+ │ (exchange   │◄─────────│ matching     │  │
+ │  session)   │ exec     │ engine       │  │
+ └──────┬──────┘ reports  └──────────────┘  │
+        └─ Kafka: executions ──► oms ───────┘
+           and back to you as FIX execution reports
+```
+- FIX: you to `fix-gateway`, and `fix-gateway` to `exchange-sim`. Kafka: service to service. HTTP: reads and the secondary order entry.
+- `fix-gateway` is one service with two FIX sessions (client-facing acceptor, exchange-facing initiator).
+- No HTTP API gateway for now: clients call `oms`, `pricing` and `risk` directly; docker compose publishes only client ports.
+  An HTTP gateway (auth, rate limits) may be added later (open decision).
 
 ## Services
 | Service | Job | Interfaces | Data | Phase |
@@ -18,8 +59,8 @@ oms --(Kafka: fills, positions)--> risk
 | `pricing` | Black-Scholes price, Greeks, implied volatility; later binomial | REST `/api/prices`, `/api/greeks`, `/api/implied-volatility` | none (stateless) | 1 |
 | `market-data` | Publish simulated quotes and trades by scenario | Kafka `md.quotes`, `md.trades`; WebSocket `/ws/quotes` | TimescaleDB ticks | 2 |
 | `exchange-sim` | Fake exchange with a simple price-time matching engine | FIX acceptor (FIX 4.4) | in memory | 3 |
-| `fix-gateway` | FIX initiator; map orders to FIX and execution reports to events | FIX initiator, Kafka `orders.out`, `executions` | sequence store | 3 |
-| `oms` | Order lifecycle, fills, positions, P&L | REST `/api/orders`, `/api/positions`, `/api/pnl`; Kafka | Postgres schema `oms` | 4 |
+| `fix-gateway` | The FIX edge: client-facing acceptor (orders in, execution reports out) and exchange-facing initiator; maps FIX to events and back | FIX acceptor (clients), FIX initiator (exchange), Kafka `orders.in`, `orders.out`, `executions` | sequence store | 3 |
+| `oms` | Order lifecycle, fills, positions, P&L; one intake for FIX and REST orders | Kafka `orders.in`; REST `/api/orders` (secondary entry), `/api/positions`, `/api/pnl` | Postgres schema `oms` | 4 |
 | `risk` | Pre-trade checks and Greeks exposure | REST `/api/risk/check`, `/api/exposure`; Kafka | Postgres schema `risk` | 5 |
 
 ## Order state machine (owned by `oms`, to be finalized in phase 4)
@@ -35,7 +76,7 @@ oms --(Kafka: fills, positions)--> risk
 | any terminal state | any event | rejected, state unchanged (and logged) |
 
 ## Topics (draft)
-`md.quotes`, `md.trades`, `orders.out`, `executions`, `positions`, and a `.dlt` dead-letter topic per consumer group.
+`md.quotes`, `md.trades`, `orders.in`, `orders.out`, `executions`, `positions`, and a `.dlt` dead-letter topic per consumer group.
 
 ## Test modules (draft)
 `tests/core` (clients, FIX test client, Kafka helpers, validators, factories, waiter, constants), `tests/pricing`, `tests/market-data`,

@@ -1,8 +1,9 @@
 # Architecture rules
 - One service, one job. No shared tables: one schema and one DB user per service. A user only has grants on its own schema; no cross-schema joins or foreign keys.
-- Services talk through Kafka (async). HTTP only at the edges (read APIs, order entry). FIX only between `fix-gateway` and `exchange-sim`.
+- Services talk through Kafka (async). HTTP only at the edges (read APIs, order entry). FIX only at `fix-gateway` (client-facing acceptor, exchange-facing initiator) and `exchange-sim` (acceptor).
+- FIX is the primary order flow: a client FIX session into `fix-gateway` is the "real user" path. REST order entry on `oms` is the secondary path and must converge with FIX into the same `oms` order intake (Kafka `orders.in`), so both paths share one state machine and one set of rules.
 - Delivery is at-least-once: every event has a unique event ID and consumers are idempotent.
-- A correlation ID is created at the edge and propagated through every event, log line, HTTP call and FIX message (custom tag or ClOrdID mapping).
+- A correlation ID is created at the edge and propagated through every event, log line, HTTP call and FIX message (custom tag or ClOrdID mapping). For inbound FIX, `fix-gateway` creates it at logon-to-order time and keeps the client ClOrdID mapped to it.
 - `commons` holds only the envelope, correlation ID and config. Never put business logic there.
 - Every service exposes health and readiness endpoints (Actuator).
 - Unprocessable events go to a dead-letter topic and must be replayable.
