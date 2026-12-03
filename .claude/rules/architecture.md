@@ -12,3 +12,16 @@
 - Time is injected (`java.time.Clock`), never read from `Instant.now()` inside business logic, so tests can control expiry, market hours and replays. All timestamps are UTC.
 - Entities never leave a service: controllers return DTO records. Black-box tests never import service code or touch a service database.
 - Safety: paper trading only. No real broker, exchange or market-data credentials in the repo, ever.
+
+# Observability (logging)
+- Log at boundaries, not at every internal call. Each log line follows the format rules in `code-style.md` (structured JSON, correlation ID, no secrets).
+- Mandatory log points:
+  - Inbound: every request, Kafka event and FIX message received (event ID, correlation ID, topic or message type).
+  - Outbound: every call to another service, Kafka publish and FIX message sent, plus its result (success or failure, latency).
+  - Decisions and state changes: every order state transition, every rejection with its reason code, every risk check pass or fail, every duplicate skipped by idempotency.
+  - Failure handling: every retry, dead-letter routing and replay.
+  - Lifecycle: startup, shutdown, FIX logon and logout, Kafka rebalance, config errors.
+- An internal call is logged only when it can fail and the failure changes the flow; log the failure where it is caught, once.
+- Do not log in hot paths (e.g. each Black-Scholes call); use metrics or `DEBUG` there.
+- Levels: `INFO` boundary crossings and state changes, `WARN` rejections, retries and duplicates, `ERROR` dead-lettered events and unhandled failures, `DEBUG` internals.
+- Logs are for operators and debugging, not a test interface. Black-box tests verify behavior only through APIs, FIX and Kafka messages, never by reading service logs.
