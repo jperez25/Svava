@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: pricing
+
+server:
+  port: ${PRICING_PORT:8081}
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true   # /actuator/health/liveness and /actuator/health/readiness
+  endpoints:
+    web:
+      exposure:
+        include: health

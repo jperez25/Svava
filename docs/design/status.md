@@ -9,13 +9,13 @@ Update this file at the end of every phase. A new session starts here.
 - Phase 1, `commons` L1 (module and build): done. `commons/pom.xml`, `package-info.java`, module wired into the root `pom.xml`. `./mvnw clean install` passes.
 
 - Phase 1, `commons` L3 (application): done. `CorrelationId`, `EventEnvelope<T>`, `EnvelopeFactory` (injected `Clock` and event-ID supplier). 24 unit tests pass.
+- Phase 1, `pricing` L1 (module and build, SVA-104): done. `services/pricing` module wired into the root `pom.xml`, `PricingApplication`, UTC `Clock` bean, Actuator health, liveness and readiness (port `PRICING_PORT`, default 8081), 3 tests. `./mvnw clean install` passes (enforcer: no Jackson 2).
 
 ## Versions in use
 Java 25 (Corretto 25.0.5), Maven 3.9.16 (wrapper), Spring Boot 4.1.2 (BOM), compiler plugin 3.14.1, surefire 3.5.4, enforcer 3.6.2, Jackson 3.1.7 (`tools.jackson`), jackson-annotations 2.21.
 
 ## Next
-1. Read `docs/domain/glossary.md` sections on options and Greeks.
-2. Phase 1, app side, layer by layer (stop for questions after each layer): `commons`, then `pricing`. See `progress.md`.
+1. Phase 1, app side, layer by layer (stop for questions after each layer): `pricing` L2 (core math). Needs the theta formula in the glossary and the implied-volatility failure decision first. See `progress.md`.
 
 ## Open questions
 - None yet.

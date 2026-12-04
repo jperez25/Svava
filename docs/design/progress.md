@@ -22,7 +22,7 @@ Status: `TODO`, `DOING`, `DONE`, `N/A` (the layer does not apply to this service
 | Service | L1 | L2 | L3 | L4 | L5 | L6 | L7 |
 |---|---|---|---|---|---|---|---|
 | `commons` (envelope, correlation ID, config) | DONE | N/A | DONE | N/A | TODO | N/A | N/A |
-| `pricing` | TODO | TODO | TODO | TODO | TODO | N/A | TODO |
+| `pricing` | DONE | TODO | TODO | TODO | TODO | N/A | TODO |
 
 Decision (commons): it stays minimal (envelope, correlation ID, config). Shared plumbing such as idempotent-consumer helpers,
 MDC propagation or dead-letter setup is extracted only when a second service needs the same code (expected in phase 2).

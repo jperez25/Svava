@@ -13,6 +13,7 @@
   <!-- Each phase in docs/design/plan.md adds its modules (see docs/architecture/services.md). -->
   <modules>
     <module>commons</module>
+    <module>services/pricing</module>
   </modules>
 
   <properties>
