@@ -4,6 +4,9 @@
 - Config via environment variables; `.env` is gitignored and never committed.
 - Keep services thin: prefer simple, readable code over frameworks and abstraction.
 - Do not commit until asked (see `git.md`); no code before the plan is approved (see `docs/design/plan.md`).
+- Every `public` class, record, enum, interface and method (main code) has Javadoc: what it does, units and valid ranges for
+  numeric parameters, and what it throws or returns on bad input. `@Override` methods, test code and trivial record accessors
+  are exempt. Package-private and private members get a comment only when the why is not obvious.
 
 # Money and numbers
 - Money, prices, quantities and P&L use `BigDecimal` with an explicit scale and `RoundingMode`; never `double`/`float`.

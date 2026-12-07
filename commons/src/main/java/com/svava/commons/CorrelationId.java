@@ -23,6 +23,11 @@ public record CorrelationId(String value) {
 
     private static final Pattern VALID = Pattern.compile("[A-Za-z0-9_-]{1,64}");
 
+    /**
+     * Validates the value.
+     *
+     * @throws IllegalArgumentException if the value is null or not 1 to 64 characters of A-Z, a-z, 0-9, '-' and '_'
+     */
     public CorrelationId {
         if (value == null || !VALID.matcher(value).matches()) {
             throw new IllegalArgumentException(
@@ -35,6 +40,13 @@ public record CorrelationId(String value) {
         return new CorrelationId(UUID.randomUUID().toString());
     }
 
+    /**
+     * Parses a correlation ID received from outside (HTTP header, Kafka header, JSON).
+     *
+     * @param value the raw value
+     * @return the validated ID
+     * @throws IllegalArgumentException if the value is not a valid correlation ID
+     */
     @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
     public static CorrelationId of(String value) {
         return new CorrelationId(value);

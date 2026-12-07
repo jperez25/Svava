@@ -23,6 +23,11 @@ public record EventEnvelope<T>(
         Instant occurredAt,
         T payload) {
 
+    /**
+     * Validates that every field is present.
+     *
+     * @throws IllegalArgumentException if a field is null, or {@code type} or {@code source} is blank
+     */
     public EventEnvelope {
         require(eventId, "eventId");
         require(correlationId, "correlationId");

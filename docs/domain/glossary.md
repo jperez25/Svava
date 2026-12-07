@@ -23,7 +23,9 @@ N is the standard normal CDF, φ its density.
 
 **Put-call parity** (a property test): `Call - Put = S e^(-qT) - K e^(-rT)`.
 
-**Reference values** (S=100, K=100, r=5%, q=0, σ=20%, T=1): call ≈ 10.4506, put ≈ 5.5735, call delta ≈ 0.6368.
+**Reference values** (S=100, K=100, r=5%, q=0, σ=20%, T=1): call ≈ 10.4506, put ≈ 5.5735, call delta ≈ 0.6368,
+gamma ≈ 0.018762, vega ≈ 0.37524 per vol point, call theta ≈ -6.4140 per year (-0.017573 per day), put theta ≈ -1.6579 per year,
+call rho ≈ 0.532325 per percentage point, put rho ≈ -0.418905.
 Check each reference value against a published source before committing it to a test, and state the tolerance (for example 1e-4).
 
 **Boundaries to test**: T → 0 (price becomes intrinsic value), σ → 0, very deep ITM/OTM, S or K ≤ 0 (invalid), negative T (invalid).
@@ -34,8 +36,17 @@ Check each reference value against a published source before committing it to a 
 | Delta | S rises by 1 | `e^(-qT) N(d1)` | Call in [0, 1]; put = call delta - `e^(-qT)`, in [-1, 0] |
 | Gamma | delta changes as S rises by 1 | `e^(-qT) φ(d1) / (S σ √T)` | Same for call and put; always ≥ 0 |
 | Vega | σ rises | `S e^(-qT) φ(d1) √T` | Same for call and put; always ≥ 0 |
-| Theta | one day passes | see any reference | Usually negative for long options |
-| Rho | r rises | `K T e^(-rT) N(d2)` | Small for short expiries |
+| Theta | one day passes | see formulas below | Usually negative for long options |
+| Rho | r rises | `K T e^(-rT) N(d2)`; put `-K T e^(-rT) N(-d2)` | Small for short expiries |
+
+Theta per year (divide by 365 for the Svava unit), with `A = -S e^(-qT) φ(d1) σ / (2 √T)`:
+
+    Call theta = A - r K e^(-rT) N(d2)  + q S e^(-qT) N(d1)
+    Put  theta = A + r K e^(-rT) N(-d2) - q S e^(-qT) N(-d1)
+
+Degenerate cases (T = 0 or σ = 0): the price is the intrinsic value of the forward, `max(±(S e^(-qT) - K e^(-rT)), 0)`;
+N(d) becomes 1 if the option is in the money on the forward and 0 otherwise (a forward exactly at the strike counts as out
+of the money for the call); gamma and vega are 0. Greeks at T = 0 are conventions, not market values.
 
 **Svava units** (fixed so tests agree): vega per 1 volatility point (0.01), theta per calendar day, rho per 1 percentage point of rate,
 delta and gamma per 1.00 of underlying price. Document any change here first.

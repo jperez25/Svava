@@ -16,3 +16,6 @@ __pycache__/
 .pytest_cache/
 *.pyc
 mlruns/
+
+# jqwik failure database
+.jqwik-database

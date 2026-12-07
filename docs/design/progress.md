@@ -22,14 +22,15 @@ Status: `TODO`, `DOING`, `DONE`, `N/A` (the layer does not apply to this service
 | Service | L1 | L2 | L3 | L4 | L5 | L6 | L7 |
 |---|---|---|---|---|---|---|---|
 | `commons` (envelope, correlation ID, config) | DONE | N/A | DONE | N/A | TODO | N/A | N/A |
-| `pricing` | DONE | TODO | TODO | TODO | TODO | N/A | TODO |
+| `pricing` | DONE | DONE | TODO | TODO | TODO | N/A | TODO |
 
 Decision (commons): it stays minimal (envelope, correlation ID, config). Shared plumbing such as idempotent-consumer helpers,
 MDC propagation or dead-letter setup is extracted only when a second service needs the same code (expected in phase 2).
 Formulas and domain models never go in `commons`.
 
 Open design decisions for `pricing` (decide when the layer needs them):
-- How to report an implied volatility that cannot be found (price outside no-arbitrage bounds).
+- DECIDED (L2): an implied volatility that cannot be found is a result, not an exception: `ImpliedVolatilityResult.NotFound(reason)` with `EXPIRED`, `BELOW_INTRINSIC`, `ABOVE_UPPER_BOUND` or `NO_CONVERGENCE`. L3 maps the reason to an error code.
+- DECIDED (L2): dividend yield `q` is included; theta uses 365 calendar days.
 - Rounding scale and `RoundingMode` per output field.
 - Dividend yield in Phase 1 or not.
 - One endpoint per calculation or one that returns price, Greeks and volatility together.
@@ -81,16 +82,16 @@ Test types: `UNIT` reference values and examples; `PROP` jqwik properties; `BOUN
 ### Phase 1: Pricing (`tests/pricing`, unit tests inside `pricing`)
 | Test area | Type | Status |
 |---|---|---|
-| Black-Scholes call and put against independent reference values, explicit tolerance | UNIT | TODO |
-| Greeks against reference values, units as in the glossary | UNIT | TODO |
-| Greeks against finite differences | UNIT | TODO |
-| Put-call parity | PROP | TODO |
-| Delta bounds (call 0 to 1, put -1 to 0) | PROP | TODO |
-| Price monotonic in volatility; call increasing and put decreasing in the underlying | PROP | TODO |
-| Implied volatility round trip (price to volatility to price) | PROP | TODO |
-| Zero volatility, expiry day, expired option | BOUND | TODO |
-| Deep in-the-money and deep out-of-the-money | BOUND | TODO |
-| Very high volatility; price outside no-arbitrage bounds for implied volatility | BOUND | TODO |
+| Black-Scholes call and put against independent reference values, explicit tolerance | UNIT | DONE |
+| Greeks against reference values, units as in the glossary | UNIT | DONE |
+| Greeks against finite differences | UNIT | DONE |
+| Put-call parity | PROP | DONE |
+| Delta bounds (call 0 to 1, put -1 to 0); gamma and vega never negative | PROP | DONE |
+| Price monotonic in volatility; call increasing and put decreasing in the underlying | PROP | DONE |
+| Implied volatility round trip (price to volatility to price) | PROP | DONE |
+| Zero volatility, expiry day, expired option | BOUND | DONE (expired = negative T is invalid) |
+| Deep in-the-money and deep out-of-the-money | BOUND | DONE |
+| Very high volatility; price outside no-arbitrage bounds for implied volatility | BOUND | DONE |
 | Invalid input (negative price, negative strike, bad right) returns the documented error | BOUND | TODO |
 | `BigDecimal` rounding at the service boundary | UNIT | TODO |
 | REST contract: status codes, response schema, validation errors, health and readiness | CONTRACT | TODO |
