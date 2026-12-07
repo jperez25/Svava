@@ -1,4 +1,4 @@
-package com.svava.pricing.core;
+package com.svava.pricing.math;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;

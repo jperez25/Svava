@@ -2,6 +2,7 @@
 
 Status: PLANNED. Nothing is built. Detailed designs are written at the start of each phase (see `docs/design/plan.md`).
 Package root `com.svava.<service>`. One service, one job.
+Package layout inside every service: see "Package layout" in `.claude/rules/code-style.md` (pricing is the reference).
 
 ## Flow
 ```

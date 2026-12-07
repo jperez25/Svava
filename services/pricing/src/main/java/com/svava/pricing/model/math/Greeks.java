@@ -1,4 +1,4 @@
-package com.svava.pricing.core;
+package com.svava.pricing.model.math;
 
 /**
  * Sensitivities in Svava units (see docs/domain/glossary.md): delta and gamma per 1.00 of underlying,

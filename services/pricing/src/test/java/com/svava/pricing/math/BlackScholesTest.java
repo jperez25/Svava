@@ -1,13 +1,15 @@
-package com.svava.pricing.core;
+package com.svava.pricing.math;
 
-import static com.svava.pricing.core.BlackScholes.greeks;
-import static com.svava.pricing.core.BlackScholes.price;
-import static com.svava.pricing.core.OptionRight.CALL;
-import static com.svava.pricing.core.OptionRight.PUT;
+import static com.svava.pricing.math.BlackScholes.greeks;
+import static com.svava.pricing.math.BlackScholes.price;
+import static com.svava.pricing.model.math.OptionRight.CALL;
+import static com.svava.pricing.model.math.OptionRight.PUT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.svava.pricing.model.math.Greeks;
+import com.svava.pricing.model.math.OptionRight;
 import org.junit.jupiter.api.Test;
 
 class BlackScholesTest {

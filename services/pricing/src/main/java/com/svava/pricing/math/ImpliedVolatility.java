@@ -1,7 +1,9 @@
-package com.svava.pricing.core;
+package com.svava.pricing.math;
 
-import com.svava.pricing.core.ImpliedVolatilityResult.NotFound;
-import com.svava.pricing.core.ImpliedVolatilityResult.Reason;
+import com.svava.pricing.model.math.ImpliedVolatilityResult.NotFound;
+import com.svava.pricing.model.math.ImpliedVolatilityResult.Reason;
+import com.svava.pricing.model.math.ImpliedVolatilityResult;
+import com.svava.pricing.model.math.OptionRight;
 
 /**
  * Solves for the volatility that makes the Black-Scholes price equal a market price: Newton-Raphson steps kept

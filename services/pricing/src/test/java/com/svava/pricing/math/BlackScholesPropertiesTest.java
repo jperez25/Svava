@@ -1,9 +1,12 @@
-package com.svava.pricing.core;
+package com.svava.pricing.math;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.svava.pricing.core.ImpliedVolatilityResult.Found;
+import com.svava.pricing.model.math.Greeks;
+import com.svava.pricing.model.math.ImpliedVolatilityResult;
+import com.svava.pricing.model.math.ImpliedVolatilityResult.Found;
+import com.svava.pricing.model.math.OptionRight;
 import net.jqwik.api.Assume;
 import net.jqwik.api.ForAll;
 import net.jqwik.api.Property;

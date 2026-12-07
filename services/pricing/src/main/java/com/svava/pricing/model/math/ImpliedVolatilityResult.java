@@ -1,4 +1,4 @@
-package com.svava.pricing.core;
+package com.svava.pricing.model.math;
 
 /**
  * Outcome of an implied volatility search: either a volatility or a machine-readable reason why none exists.

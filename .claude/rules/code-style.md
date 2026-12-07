@@ -8,6 +8,21 @@
   numeric parameters, and what it throws or returns on bad input. `@Override` methods, test code and trivial record accessors
   are exempt. Package-private and private members get a comment only when the why is not obvious.
 
+# Package layout (every service)
+Packages under `com.svava.<service>`; create one only when it has content. Tests mirror the same packages.
+- `<area>/` the logic of one area, named after what it does (pricing: `math`, the pure `double` numerics, no Spring, no I/O).
+  A service with a single area may use `service/` for it.
+- `model/<area>/` records and enums that belong to that area; `model/<area>` mirrors the package that uses them
+  (pricing: `model/math`, `model/service`). Data only, no behavior beyond validation of its own fields.
+- `service/` application layer: validates requests, orchestrates, converts at the boundary (e.g. `double` to `BigDecimal`).
+  Holds the `@Service` classes only; its request/response records and error codes live in `model/service`.
+- `exception/` exception classes only. Never under `model`.
+- `controller/` REST controllers and the HTTP error mapping (`@RestControllerAdvice`); return DTO records from `model`, never entities.
+- `repository/` persistence (Flyway migrations stay in resources); entities live here and never leave the service.
+- `messaging/` Kafka producers and consumers; `fix/` FIX sessions and mapping (only `fix-gateway` and `exchange-sim`).
+- `config/` Spring configuration (`Clock` bean, Kafka, Jackson).
+- Dependencies point inward: `controller`/`messaging`/`fix` -> `service` -> `<area>` and `model`. `<area>` and `model` never import Spring or `service`.
+
 # Money and numbers
 - Money, prices, quantities and P&L use `BigDecimal` with an explicit scale and `RoundingMode`; never `double`/`float`.
 - The numerical core of pricing (Black-Scholes, Greeks, implied volatility) may use `double` internally, but results are

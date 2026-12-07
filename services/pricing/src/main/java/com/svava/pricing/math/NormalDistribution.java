@@ -1,4 +1,4 @@
-package com.svava.pricing.core;
+package com.svava.pricing.math;
 
 /** Standard normal distribution. CDF uses the Hart algorithm as refined by West (double precision). */
 public final class NormalDistribution {

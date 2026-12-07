@@ -1,4 +1,7 @@
-package com.svava.pricing.core;
+package com.svava.pricing.math;
+
+import com.svava.pricing.model.math.Greeks;
+import com.svava.pricing.model.math.OptionRight;
 
 /**
  * Black-Scholes for European options with a continuous dividend yield. Pure functions on {@code double}; no Spring,

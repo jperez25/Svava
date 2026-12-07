@@ -92,8 +92,8 @@ Test types: `UNIT` reference values and examples; `PROP` jqwik properties; `BOUN
 | Zero volatility, expiry day, expired option | BOUND | DONE (expired = negative T is invalid) |
 | Deep in-the-money and deep out-of-the-money | BOUND | DONE |
 | Very high volatility; price outside no-arbitrage bounds for implied volatility | BOUND | DONE |
-| Invalid input (negative price, negative strike, bad right) returns the documented error | BOUND | TODO |
-| `BigDecimal` rounding at the service boundary | UNIT | TODO |
+| Invalid input (negative price, negative strike, bad right) returns the documented error | BOUND | DONE at service level (`InvalidRequestException` + `ErrorCode`); HTTP mapping in L4 |
+| `BigDecimal` rounding at the service boundary | UNIT | DONE |
 | REST contract: status codes, response schema, validation errors, health and readiness | CONTRACT | TODO |
 | Correlation ID returned and logged | CONTRACT | TODO |
 | JMH benchmark of the pure calculation | BENCH | TODO |

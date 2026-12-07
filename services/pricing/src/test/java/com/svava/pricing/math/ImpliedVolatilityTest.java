@@ -1,14 +1,16 @@
-package com.svava.pricing.core;
+package com.svava.pricing.math;
 
-import static com.svava.pricing.core.OptionRight.CALL;
-import static com.svava.pricing.core.OptionRight.PUT;
+import static com.svava.pricing.model.math.OptionRight.CALL;
+import static com.svava.pricing.model.math.OptionRight.PUT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
-import com.svava.pricing.core.ImpliedVolatilityResult.Found;
-import com.svava.pricing.core.ImpliedVolatilityResult.NotFound;
-import com.svava.pricing.core.ImpliedVolatilityResult.Reason;
+import com.svava.pricing.model.math.ImpliedVolatilityResult.Found;
+import com.svava.pricing.model.math.ImpliedVolatilityResult.NotFound;
+import com.svava.pricing.model.math.ImpliedVolatilityResult.Reason;
+import com.svava.pricing.model.math.ImpliedVolatilityResult;
+import com.svava.pricing.model.math.OptionRight;
 import org.junit.jupiter.api.Test;
 
 class ImpliedVolatilityTest {
