@@ -1,0 +1,29 @@
+### Greeks of an at-the-money call (200)
+POST {{pricingUrl}}/pricing/v1/greeks
+Content-Type: application/json
+X-Correlation-Id: {{$uuid}}
+
+{
+  "right": "CALL",
+  "spot": 100.00,
+  "strike": 100.00,
+  "expiry": "{{expiry}}",
+  "rate": 0.05,
+  "dividendYield": 0.00,
+  "volatility": 0.20
+}
+
+### Invalid volatility (400)
+POST {{pricingUrl}}/pricing/v1/greeks
+Content-Type: application/json
+X-Correlation-Id: {{$uuid}}
+
+{
+  "right": "CALL",
+  "spot": 100.00,
+  "strike": 100.00,
+  "expiry": "{{expiry}}",
+  "rate": 0.05,
+  "dividendYield": 0.00,
+  "volatility": -0.20
+}

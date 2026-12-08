@@ -11,7 +11,7 @@ first, then continue from the next open phase.
 ## Layout
 - `commons/` shared lib (event envelope, correlation ID, config). No business logic. (not created yet)
 - `services/{pricing,market-data,exchange-sim,fix-gateway,oms,risk}/` one service, one job. See `docs/architecture/services.md`.
-- `tests/` JUnit 5 black-box tests: `core` (clients, validators, factories, waiter), one dir per service, `e2e`, `load`.
+- `tests/` JUnit 5 black-box tests: `core` (clients, validators, factories, waiter), one dir per service, `e2e`, `load`, `manualTests` (httpyac `.http` files, one dir per service).
 - `ml/` Python: volatility forecast, drift checks, LLM evaluation harness (pytest).
 - `agent/` Python: self-healing test agent that reacts to deploys (pytest). Last phase.
 - `simulator/` market scenarios (volatility spike, expiry, corporate action).

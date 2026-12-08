@@ -19,3 +19,6 @@ mlruns/
 
 # jqwik failure database
 .jqwik-database
+
+# httpyac personal overrides
+http-client.private.env.json

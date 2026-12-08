@@ -94,8 +94,8 @@ Test types: `UNIT` reference values and examples; `PROP` jqwik properties; `BOUN
 | Very high volatility; price outside no-arbitrage bounds for implied volatility | BOUND | DONE |
 | Invalid input (negative price, negative strike, bad right) returns the documented error | BOUND | DONE at service level (`InvalidRequestException` + `ErrorCode`); HTTP mapping in L4 |
 | `BigDecimal` rounding at the service boundary | UNIT | DONE |
-| REST contract: status codes, response schema, validation errors, health and readiness | CONTRACT | TODO |
-| Correlation ID returned and logged | CONTRACT | TODO |
+| REST contract: status codes, response schema, validation errors, health and readiness | CONTRACT | DONE in `pricing` (MockMvc); black-box version in `tests/pricing` TODO |
+| Correlation ID required (400 if missing or invalid), returned and logged | CONTRACT | DONE in `pricing` for returned/required; logged is checked by hand only (logs are not a test interface) |
 | JMH benchmark of the pure calculation | BENCH | TODO |
 
 ### Phase 2: Market data

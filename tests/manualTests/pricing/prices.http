@@ -1,0 +1,58 @@
+### Price a European call (200)
+POST {{pricingUrl}}/pricing/v1/prices
+Content-Type: application/json
+X-Correlation-Id: {{$uuid}}
+
+{
+  "right": "CALL",
+  "spot": 100.00,
+  "strike": 100.00,
+  "expiry": "{{expiry}}",
+  "rate": 0.05,
+  "dividendYield": 0.00,
+  "volatility": 0.20
+}
+
+### Price a put (200)
+POST {{pricingUrl}}/pricing/v1/prices
+Content-Type: application/json
+X-Correlation-Id: {{$uuid}}
+
+{
+  "right": "PUT",
+  "spot": 100.00,
+  "strike": 105.00,
+  "expiry": "{{expiry}}",
+  "rate": 0.05,
+  "dividendYield": 0.01,
+  "volatility": 0.25
+}
+
+### Negative spot (400)
+POST {{pricingUrl}}/pricing/v1/prices
+Content-Type: application/json
+X-Correlation-Id: {{$uuid}}
+
+{
+  "right": "CALL",
+  "spot": -1,
+  "strike": 100.00,
+  "expiry": "{{expiry}}",
+  "rate": 0.05,
+  "dividendYield": 0.00,
+  "volatility": 0.20
+}
+
+### Missing correlation ID (400)
+POST {{pricingUrl}}/pricing/v1/prices
+Content-Type: application/json
+
+{
+  "right": "CALL",
+  "spot": 100.00,
+  "strike": 100.00,
+  "expiry": "{{expiry}}",
+  "rate": 0.05,
+  "dividendYield": 0.00,
+  "volatility": 0.20
+}

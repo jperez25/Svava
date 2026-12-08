@@ -11,7 +11,7 @@ PRIMARY (FIX):   client --FIX 4.4--> fix-gateway (acceptor) --(Kafka: orders.in)
                  oms --(Kafka: orders.out)--> fix-gateway (initiator) --FIX--> exchange-sim
                  exchange-sim --FIX execution reports--> fix-gateway --(Kafka: executions)--> oms
                  oms --(Kafka: order events)--> fix-gateway --FIX execution reports--> client
-SECONDARY (HTTP): client --REST /api/orders--> oms (publishes the same orders.in intake, then the same path as above)
+SECONDARY (HTTP): client --REST /oms/v1/orders--> oms (publishes the same orders.in intake, then the same path as above)
 oms --(Kafka: fills, positions)--> risk
 ```
 Both entries converge in `oms`: one state machine, one risk check. Rejections reach a FIX client as a `Reject`/`ExecutionReport`
@@ -57,12 +57,12 @@ Both entries converge in `oms`: one state machine, one risk check. Rejections re
 | Service | Job | Interfaces | Data | Phase |
 |---|---|---|---|---|
 | `commons` | Event envelope (eventId, correlationId, occurredAt), config | library | none | 1 |
-| `pricing` | Black-Scholes price, Greeks, implied volatility; later binomial | REST `/api/prices`, `/api/greeks`, `/api/implied-volatility` | none (stateless) | 1 |
+| `pricing` | Black-Scholes price, Greeks, implied volatility; later binomial | REST `/pricing/v1/prices`, `/pricing/v1/greeks`, `/pricing/v1/implied-volatility` | none (stateless) | 1 |
 | `market-data` | Publish simulated quotes and trades by scenario | Kafka `md.quotes`, `md.trades`; WebSocket `/ws/quotes` | TimescaleDB ticks | 2 |
 | `exchange-sim` | Fake exchange with a simple price-time matching engine | FIX acceptor (FIX 4.4) | in memory | 3 |
 | `fix-gateway` | The FIX edge: client-facing acceptor (orders in, execution reports out) and exchange-facing initiator; maps FIX to events and back | FIX acceptor (clients), FIX initiator (exchange), Kafka `orders.in`, `orders.out`, `executions` | sequence store | 3 |
-| `oms` | Order lifecycle, fills, positions, P&L; one intake for FIX and REST orders | Kafka `orders.in`; REST `/api/orders` (secondary entry), `/api/positions`, `/api/pnl` | Postgres schema `oms` | 4 |
-| `risk` | Pre-trade checks and Greeks exposure | REST `/api/risk/check`, `/api/exposure`; Kafka | Postgres schema `risk` | 5 |
+| `oms` | Order lifecycle, fills, positions, P&L; one intake for FIX and REST orders | Kafka `orders.in`; REST `/oms/v1/orders` (secondary entry), `/oms/v1/positions`, `/oms/v1/pnl` | Postgres schema `oms` | 4 |
+| `risk` | Pre-trade checks and Greeks exposure | REST `/risk/v1/check`, `/risk/v1/exposure`; Kafka | Postgres schema `risk` | 5 |
 
 ## Order state machine (owned by `oms`, to be finalized in phase 4)
 | From | Event | To |
@@ -81,4 +81,4 @@ Both entries converge in `oms`: one state machine, one risk check. Rejections re
 
 ## Test modules (draft)
 `tests/core` (clients, FIX test client, Kafka helpers, validators, factories, waiter, constants), `tests/pricing`, `tests/market-data`,
-`tests/fix`, `tests/oms`, `tests/risk`, `tests/e2e`, `tests/load`, `tests/chaos`.
+`tests/fix`, `tests/oms`, `tests/risk`, `tests/e2e`, `tests/load`, `tests/chaos`, and `tests/manualTests/<service>/` (httpyac `.http` files for manual checks, not a Maven module).

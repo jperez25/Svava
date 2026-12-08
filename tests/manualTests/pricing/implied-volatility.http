@@ -1,0 +1,29 @@
+### Implied volatility of a call price (200)
+POST {{pricingUrl}}/pricing/v1/implied-volatility
+Content-Type: application/json
+X-Correlation-Id: {{$uuid}}
+
+{
+  "right": "CALL",
+  "optionPrice": 10.45,
+  "spot": 100.00,
+  "strike": 100.00,
+  "expiry": "{{expiry}}",
+  "rate": 0.05,
+  "dividendYield": 0.00
+}
+
+### Price below intrinsic value (200 with a reason, no volatility)
+POST {{pricingUrl}}/pricing/v1/implied-volatility
+Content-Type: application/json
+X-Correlation-Id: {{$uuid}}
+
+{
+  "right": "CALL",
+  "optionPrice": 0.01,
+  "spot": 150.00,
+  "strike": 100.00,
+  "expiry": "{{expiry}}",
+  "rate": 0.05,
+  "dividendYield": 0.00
+}

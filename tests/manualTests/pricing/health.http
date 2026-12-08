@@ -1,0 +1,5 @@
+### Liveness (no correlation ID needed on Actuator)
+GET {{pricingUrl}}/actuator/health/liveness
+
+### Readiness
+GET {{pricingUrl}}/actuator/health/readiness

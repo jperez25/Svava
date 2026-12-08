@@ -38,7 +38,7 @@ Each phase ends with passing tests and an updated `docs/design/status.md`. Learn
 ## 3b. Entry points
 - **Primary: FIX 4.4** into `fix-gateway` (client acceptor). This is how a real client uses a broker, and the main flow tests follow
   (`NewOrderSingle`, `OrderCancelRequest`, `OrderCancelReplaceRequest`, execution reports back).
-- **Secondary: REST** `/api/orders` on `oms` for convenience, manual testing and comparison. It must give the same outcome as FIX
+- **Secondary: REST** `/oms/v1/orders` on `oms` for convenience, manual testing and comparison. It must give the same outcome as FIX
   for the same order (a dedicated parity test).
 - Data in: simulator -> `market-data` (Kafka, WebSocket). Reads: REST on `pricing`, `oms`, `risk`.
 

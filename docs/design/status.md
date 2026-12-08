@@ -13,12 +13,13 @@ Update this file at the end of every phase. A new session starts here.
 - Phase 1, `pricing` L2 (core), part 1: `core.BlackScholes` (price, Greeks in Svava units), `NormalDistribution`, `OptionRight`, `Greeks`. Theta formulas and degenerate cases added to the glossary. 16 new tests. Not yet committed.
 - Phase 1, `pricing` L2 (core), part 2: `ImpliedVolatility.solve` (Newton with bisection bracket, result type `ImpliedVolatilityResult`), jqwik 1.10.2 added (works with the Boot 4.1 JUnit), 6 properties at 1000 tries each. `pricing` has 33 tests, all passing. L2 is complete; not yet committed.
 - Phase 1, `pricing` L3 (application): `service.PricingService` (`quote`, `impliedVolatility`), `QuoteRequest`, `Quote`, `ImpliedVolatilityRequest/Quote`, `ErrorCode` (MISSING, MUST_BE_POSITIVE, MUST_BE_NON_NEGATIVE, OUT_OF_RANGE, EXPIRY_IN_PAST), `Violation`, `InvalidRequestException` (all violations at once). Scales: price 4, delta/gamma/vega/theta/rho/volatility/T 6, `HALF_EVEN`, rounded once from the exact double. T = calendar days from today (UTC, injected `Clock`) / 365; expiry today = T 0, past = `EXPIRY_IN_PAST`. Limits: spot/strike/price up to 1e9, rate -1..1, yield 0..1, volatility 0..10. Not yet committed.
+- Phase 1, `pricing` L4 (REST edge): `PricingController` (`POST /pricing/v1/prices`, `/greeks`, `/implied-volatility`; path rule `/<service>/<version>/<resource>` added to `architecture.md` and applied to all services in the docs), `ApiExceptionHandler` (400 `ErrorResponse{correlationId, errors[{field, code, message}]}`, `MALFORMED_REQUEST`, 500 `INTERNAL_ERROR`), `CorrelationIdFilter`. Decision: the client must send `X-Correlation-Id` or gets 400 (`CORRELATION_ID_REQUIRED` / `CORRELATION_ID_INVALID`); the service never invents one (rule updated in `architecture.md`). One ECS JSON log line per request. `Clock` bean moved to `config/ClockConfig`. 62 tests pass. Not yet committed.
 
 ## Versions in use
 Java 25 (Corretto 25.0.5), Maven 3.9.16 (wrapper), Spring Boot 4.1.2 (BOM), compiler plugin 3.14.1, surefire 3.5.4, enforcer 3.6.2, Jackson 3.1.7 (`tools.jackson`), jackson-annotations 2.21.
 
 ## Next
-1. Phase 1, app side, layer by layer (stop for questions after each layer): `pricing` L4 (REST controller, DTO records, error mapping to HTTP 400 with `Violation` list, correlation ID, logging). See `progress.md`.
+1. Phase 1, app side, layer by layer (stop for questions after each layer): `pricing` L5, per `progress.md` (remaining: JMH benchmark; black-box tests in `tests/pricing` once `tests/core` exists). Ask the user which comes first.
 
 ## Open questions
 - None yet.

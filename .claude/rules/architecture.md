@@ -3,8 +3,9 @@
 - Services talk through Kafka (async). HTTP only at the edges (read APIs, order entry). FIX only at `fix-gateway` (client-facing acceptor, exchange-facing initiator) and `exchange-sim` (acceptor).
 - FIX is the primary order flow: a client FIX session into `fix-gateway` is the "real user" path. REST order entry on `oms` is the secondary path and must converge with FIX into the same `oms` order intake (Kafka `orders.in`), so both paths share one state machine and one set of rules.
 - Delivery is at-least-once: every event has a unique event ID and consumers are idempotent.
-- A correlation ID is created at the edge and propagated through every event, log line, HTTP call and FIX message (custom tag or ClOrdID mapping). For inbound FIX, `fix-gateway` creates it at logon-to-order time and keeps the client ClOrdID mapped to it.
+- A correlation ID is created at the edge and propagated through every event, log line, HTTP call and FIX message (custom tag or ClOrdID mapping). For inbound FIX, `fix-gateway` creates it at logon-to-order time and keeps the client ClOrdID mapped to it. For REST, the client creates it and must send `X-Correlation-Id` on every business request (not on Actuator); a missing or invalid value gets `400`, so an error the client sees can always be traced by an ID the client already holds. The service never invents one for a REST call.
 - `commons` holds only the envelope, correlation ID and config. Never put business logic there.
+- REST paths are `/<service>/<version>/<resource>`, e.g. `/pricing/v1/prices`. The service name is the Maven module name, the version starts at `v1` and changes only on a breaking change. Actuator stays at `/actuator`, outside the versioned path.
 - Every service exposes health and readiness endpoints (Actuator).
 - Unprocessable events go to a dead-letter topic and must be replayable.
 - Every list endpoint is paginated and sorted deterministically.
