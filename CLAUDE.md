@@ -27,6 +27,7 @@ Exact versions are chosen when each phase starts (see open decisions in `docs/de
 - Build: `./mvnw clean install`
 - Unit tests: `./mvnw test`
 - Black-box tests: `./mvnw -pl tests/<module> -am test` (stack must be running)
+- Deploy: `platform/scripts/deploy.sh` (minikube, all services), `platform/scripts/deploy-<service>.sh` (one service), `platform/scripts/docker.sh up` (plain Docker). Tear down: `platform/scripts/teardown.sh <service|all|minikube|colima>`. Docker runs through Colima; the deploy scripts start Colima and minikube if needed.
 - Python tests: `cd ml && pytest` / `cd agent && pytest`
 
 ## Rules

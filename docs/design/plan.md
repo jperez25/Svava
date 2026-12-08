@@ -25,7 +25,7 @@ Each phase ends with passing tests and an updated `docs/design/status.md`. Learn
 | # | Phase | What | Learn |
 |---|---|---|---|
 | 0 | Scaffold | Repo skeleton, rules, skills, plan (SVA-1) | |
-| 1 | Pricing | `commons`, `pricing` service, `tests/core`, `tests/pricing`. Unit tests with reference values, jqwik properties (put-call parity, delta bounds, monotonicity), boundary cases (zero vol, expiry day, deep ITM/OTM). JMH benchmark. | Options, Greeks, implied volatility |
+| 1 | Pricing | `commons`, `pricing` service, `tests/core`, `tests/pricing`. Unit tests with reference values, jqwik properties (put-call parity, delta bounds, monotonicity), boundary cases (zero vol, expiry day, deep ITM/OTM). JMH benchmark. Deployed in Docker and minikube (layer L7) before the integration tests start (layer L8). | Options, Greeks, implied volatility |
 | 2 | Market data | `market-data` and the `simulator`. Kafka topics, WebSocket feed, Testcontainers Kafka tests: ordering, duplicates, late and out-of-order ticks, consumer lag, dead-letter and replay. TimescaleDB for ticks. | Quotes, trades, order book basics, time-series data |
 | 3 | Exchange and FIX | `exchange-sim` and `fix-gateway` with QuickFIX/J, both sessions: client acceptor and exchange initiator. A FIX test client in `tests/core` plays the user. Tests for session logon/logout, sequence gaps and resend, heartbeats, malformed messages, rejects, partial fills, on both legs. Until `oms` exists (phase 4), the gateway routes client orders straight to the exchange so the FIX flow is testable end to end. | FIX protocol, execution reports, exchange connectivity |
 | 4 | OMS and P&L | `oms`: state machine, fills, positions, realized and unrealized P&L. Takes over the order intake from the gateway (Kafka `orders.in`); REST order entry added as the secondary path. Illegal transitions, cancel/replace races, duplicate order IDs, FIX and REST giving the same result for the same order. Property tests: P&L equals the sum of fills. | Order lifecycle, positions, P&L, OMS vs EMS |
@@ -43,7 +43,7 @@ Each phase ends with passing tests and an updated `docs/design/status.md`. Learn
 - Data in: simulator -> `market-data` (Kafka, WebSocket). Reads: REST on `pricing`, `oms`, `risk`.
 
 ## 4. Test platform principles
-Same as the other projects, adapted (see `.claude/rules/testing.md`): black-box tests in their own modules, fluent validators, factories,
+Same as the other projects, adapted (see `.claude/rules/testing.md`): integration tests (black-box, through real interfaces) in their own modules, fluent validators, factories,
 a shared waiter, Allure steps, atomic and parallel-safe tests, smoke gate before regression, and every bug becomes a regression test.
 New here: property-based tests, reference-value tests for numerics, scenario replays, latency percentiles, fault injection.
 
@@ -53,7 +53,7 @@ Real money, real exchanges, real market data, a trading UI (optional blotter pag
 ## 6. Open decisions (decide when the phase starts)
 | # | Decision | Default |
 |---|---|---|
-| 1 | Local runtime | docker compose first; minikube when phase 9 needs deploy events |
+| 1 | Local runtime | Docker (through Colima: headless, light on memory) with compose, and minikube, both from the first deploy (layer L7 of phase 1); the shared setup lives in `platform/`. The same integration tests run against either, with the base URL from the environment |
 | 2 | Kafka client | Spring Kafka; Testcontainers for tests |
 | 3 | Time-series store | TimescaleDB (Postgres extension) |
 | 4 | WebSocket library | Spring WebSocket |

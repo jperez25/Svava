@@ -18,9 +18,11 @@ Update this file at the end of every phase. A new session starts here.
 
 ## Versions in use
 Java 25 (Corretto 25.0.5), Maven 3.9.16 (wrapper), Spring Boot 4.1.2 (BOM), compiler plugin 3.14.1, surefire 3.5.4, enforcer 3.6.2, Jackson 3.1.7 (`tools.jackson`), jackson-annotations 2.21.
+- Phase 1, `pricing` L7 (SVA-108): Dockerfile, compose entry, minikube manifest, `platform/scripts` (`deploy.sh`, `deploy-pricing.sh`, `docker.sh`, `teardown.sh`, `port-forward.sh`, `lib.sh`). Docker runs through Colima. Verified in Docker and minikube. Not yet committed.
 
 ## Next
-1. Phase 1, app side, layer by layer (stop for questions after each layer): `pricing` L5, per `progress.md` (remaining: black-box tests in `tests/pricing`, which need `tests/core` first).
+1. Phase 1, `pricing` L8: integration testing framework (`tests/core`, steps I1 to I9 in `progress.md`), then `tests/pricing`. Starts only after L7.
+2. Stop for questions after each layer.
 
 ## Open questions
 - None yet.
