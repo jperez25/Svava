@@ -1,0 +1,17 @@
+# Docker (through Colima) run of the stack. Build the jars first; platform/scripts/docker.sh does both.
+# Each service gets its entry here when it reaches L7.
+name: svava
+services:
+  pricing:
+    build:
+      context: ../..
+      dockerfile: services/pricing/Dockerfile
+    image: svava/pricing:dev
+    ports:
+      - "${PRICING_PORT:-8081}:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health/readiness || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s

@@ -63,6 +63,7 @@
   </properties>
 
   <build>
+    <finalName>pricing</finalName>
     <plugins>
       <!-- Java 23+ no longer runs annotation processors found on the classpath; JMH needs its generator explicitly. -->
       <plugin>
