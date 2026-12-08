@@ -21,8 +21,13 @@ Status: `TODO`, `DOING`, `DONE`, `N/A` (the layer does not apply to this service
 ### Phase 1: Pricing
 | Service | L1 | L2 | L3 | L4 | L5 | L6 | L7 |
 |---|---|---|---|---|---|---|---|
-| `commons` (envelope, correlation ID, config) | DONE | N/A | DONE | N/A | TODO | N/A | N/A |
-| `pricing` | DONE | DONE | TODO | TODO | TODO | N/A | TODO |
+| `commons` (envelope, correlation ID, config) | DONE | N/A | DONE | N/A | N/A | N/A | N/A |
+| `pricing` | DONE | DONE | DONE | DONE | DONE | N/A | TODO |
+
+Notes (verified 2026-12-08): `pricing` L3 and L4 are covered by `status.md` (62 tests). `pricing` L5 is done: Actuator health, liveness and
+readiness, ECS JSON logs with the correlation ID from the MDC, and the only setting the service has (`PRICING_PORT`, default 8081) comes
+from the environment. `commons` L5 is N/A for now: `commons` has no config code; it becomes a layer again if a second service needs shared config.
+`pricing` L7 (Dockerfile, compose entry) has not started.
 
 Decision (commons): it stays minimal (envelope, correlation ID, config). Shared plumbing such as idempotent-consumer helpers,
 MDC propagation or dead-letter setup is extracted only when a second service needs the same code (expected in phase 2).
@@ -96,7 +101,7 @@ Test types: `UNIT` reference values and examples; `PROP` jqwik properties; `BOUN
 | `BigDecimal` rounding at the service boundary | UNIT | DONE |
 | REST contract: status codes, response schema, validation errors, health and readiness | CONTRACT | DONE in `pricing` (MockMvc); black-box version in `tests/pricing` TODO |
 | Correlation ID required (400 if missing or invalid), returned and logged | CONTRACT | DONE in `pricing` for returned/required; logged is checked by hand only (logs are not a test interface) |
-| JMH benchmark of the pure calculation | BENCH | TODO |
+| JMH benchmark of the pure calculation | BENCH | DONE (`MathBenchmark`, run with `./mvnw -pl services/pricing -Pbenchmark test-compile exec:exec`; not part of the normal build) |
 
 ### Phase 2: Market data
 | Test area | Type | Status |
